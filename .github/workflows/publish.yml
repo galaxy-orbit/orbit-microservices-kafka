@@ -21,11 +21,25 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: bun install
       - run: bun run build
+      # Ship real .d.ts files; the standalone package.json points "types" at dist/.
       - run: bun run build:types
-      - run: bunx changeset version || echo "no pending changesets"
+      # Version bumps happen in the monorepo before sync, so this is normally a no-op.
+      - run: bunx changeset version
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Trusted publishing: authenticated via OIDC claims — no NPM_TOKEN needed
+      # npm has no pending trusted-publisher registration for a package that does
+      # not exist yet: skip cleanly until the first publish is bootstrapped manually.
+      - name: Check package exists on npm
+        id: npm
+        run: |
+          if npm view "$(node -p "require('./package.json').name")" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Package not on npm yet — bootstrap the first publish manually (npm login + npm publish), then register this repo as a trusted publisher."
+          fi
+      # Trusted publishing: authenticated via OIDC claims — no NPM_TOKEN needed.
       - run: bunx changeset publish
+        if: steps.npm.outputs.exists == 'true'
         env:
           NPM_CONFIG_PROVENANCE: true

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.types-tmp/
+.types-tsconfig.json
+*.tsbuildinfo
+coverage/
+.DS_Store
+*.log

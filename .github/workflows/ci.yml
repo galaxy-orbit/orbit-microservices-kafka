@@ -14,4 +14,6 @@ jobs:
           bun-version: latest
       - run: bun install
       - run: bun test src
-      - run: bun run typecheck || true
+      - run: bun run typecheck
+      - run: bun run build
+      - run: bun run build:types

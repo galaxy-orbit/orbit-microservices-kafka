@@ -378,9 +378,23 @@ export class KafkaServer extends Server {
           }
         };
 
-        await super.handleMessage(topic, message.data, respond);
+        // Call the resolved subscription handler directly: `topic` is the
+        // Kafka topic (e.g. orbit-rpc-math-Sum), which is not the pattern key
+        // stored in Server.messageHandlers, so super.handleMessage() would
+        // always report "No handler for pattern".
+        try {
+          const context = {
+            getPattern: () => topic,
+            getData: () => message.data,
+            getArgs: () => [message.data],
+          };
+          const result = await handler(message.data, context);
+          await respond({ response: result });
+        } catch (error: any) {
+          await respond({ err: error?.message || 'Internal error', response: null });
+        }
       } else {
-        await super.handleMessage(topic, message.data || message);
+        await handler(message.data || message);
       }
     } catch (err) {
       console.error('[KafkaServer] Error processing record:', err);

@@ -4,15 +4,6 @@
 [![docs](https://img.shields.io/badge/docs-galaxy--orbit--framework.vercel.app-blue)](https://galaxy-orbit-framework.vercel.app)
 
 Part of the [Orbit framework](https://github.com/galaxy-orbit/packages) — a NestJS-style backend framework for [Bun](https://bun.sh).
-
-## Installation
-
-```bash
-bun add @galaxy-stack/orbit-microservices-kafka
-```
-
-# @galaxy-stack/orbit-microservices-kafka
-
 > **Status**: ✅ Full Implementation - Complete Kafka binary protocol với Bun native TCP
 
 ## Mô tả
